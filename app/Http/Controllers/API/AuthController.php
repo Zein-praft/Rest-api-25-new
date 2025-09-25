@@ -4,7 +4,6 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -33,6 +32,7 @@ class AuthController extends Controller
             'name'      => $request->name,
             'email'     => $request->email,
             'password'  => Hash::make($request->password),
+            'role'      => 'user', // default role
         ]);
 
         $token = JWTAuth::fromUser($user);
@@ -46,44 +46,6 @@ class AuthController extends Controller
             ]
         ], 201);
     }
-
-    // public function login(Request $request)
-    // {
-    //     $validator = Validator::make($request->all(), [
-    //         'email'     => 'required|email|filled',
-    //         'password'  => 'required|string|min:6|filled',
-    //     ]);
-
-    //     if ($validator->fails()) {
-    //         return response()->json([
-    //             'status'    => 'error',
-    //             'message'   => 'Email dan password harus diisi',
-    //             'errors'    => $validator->errors()
-    //         ], 422);
-    //     }
-
-    //     $credentials = $request->only('email', 'password');
-
-    //     try {
-    //         if (!$token = JWTAuth::attempt($credentials)) {
-    //             return response()->json([
-    //                 'status'    => 'error',
-    //                 'message'   => 'Invalid credential'
-    //             ], 401);
-    //         }
-    //     } catch (JWTException $e) {
-    //         return response()->json([
-    //             'status'    => 'error',
-    //             'message'   => 'Token gagal dibuat',
-    //             'error'     => $e->getMessage()
-    //         ], 500);
-    //     }
-    //     return response()->json([
-    //         'status'    => 'success',
-    //         'message'   => 'Berhasil login',
-    //         'data'      => $this->respondWithToken($token)
-    //     ]);
-    // }
 
     public function login(Request $request)
     {
@@ -126,9 +88,10 @@ class AuthController extends Controller
             'data'      => array_merge(
                 $this->respondWithToken($token),
                 ['user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
+                    'id'     => $user->id,
+                    'name'   => $user->name,
+                    'email'  => $user->email,
+                    'role'   => $user->role, // ➕ tambahkan role
                     'avatar' => $user->avatar ?? null
                 ]]
             )
@@ -180,7 +143,13 @@ class AuthController extends Controller
             return response()->json([
                 'status'    => 'success',
                 'message'   => 'User profile',
-                'data'     => $user,
+                'data'     => [
+                    'id'     => $user->id,
+                    'name'   => $user->name,
+                    'email'  => $user->email,
+                    'role'   => $user->role,   // ➕ tambahkan role
+                    'avatar' => $user->avatar ?? null
+                ],
             ]);
         } catch (JWTException $e) {
             return response()->json([
@@ -196,8 +165,7 @@ class AuthController extends Controller
         return [
             'access_token'  => $token,
             'token_type'    => 'bearer',
-            'expires_in' => JWTAuth::factory()->getTTL() * 60,
-
+            'expires_in'    => JWTAuth::factory()->getTTL() * 60,
         ];
     }
 }

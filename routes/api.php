@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // })->middleware('auth:sanctum');
 Route::prefix('auth')->name('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register'])->name('register');
-    Route::post('login', [AuthController::class, 'login'])->name('login');
+    Route::post('register', [AuthController::class, 'register'])('register');
+    Route::post('login', [AuthController::class, 'login'])('login');
+    
     Route::middleware('jwt')->group(function () {
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::post('refresh', [AuthController::class, 'refresh'])->name('refresh');
